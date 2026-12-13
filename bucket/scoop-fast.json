@@ -1,0 +1,28 @@
+{
+    "version": "0.1.0",
+    "description": "Zig implementations of Scoop's hot commands (list/status/which/info/export/depends/search)",
+    "homepage": "https://github.com/chenxiang0010/scoop-fast",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/chenxiang0010/scoop-fast/releases/download/v0.1.0/scoop-fast.exe",
+            "hash": "4f17207b67c91a4e06e3fd33c111c9dd3c74b9bffc57f5e5e20afe8d2ad3aac2"
+        }
+    },
+    "bin": "scoop-fast.exe",
+    "checkver": {
+        "github": "https://github.com/chenxiang0010/scoop-fast"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/chenxiang0010/scoop-fast/releases/download/v$version/scoop-fast.exe"
+            }
+        }
+    },
+    "notes": [
+        "Load the hook in your PowerShell profile:",
+        ". ([ScriptBlock]::Create((& scoop-fast --hook | Out-String)))",
+        "The hook takes over list/status/which/info/export/depends/search and falls back to the original scoop for anything else."
+    ]
+}
