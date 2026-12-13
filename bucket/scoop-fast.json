@@ -1,12 +1,12 @@
 {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Zig implementations of Scoop's hot commands (list/status/which/info/export/depends/search)",
     "homepage": "https://github.com/chenxiang0010/scoop-fast",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/chenxiang0010/scoop-fast/releases/download/v0.1.0/scoop-fast.exe",
-            "hash": "4f17207b67c91a4e06e3fd33c111c9dd3c74b9bffc57f5e5e20afe8d2ad3aac2"
+            "url": "https://github.com/chenxiang0010/scoop-fast/releases/download/v0.1.1/scoop-fast.exe",
+            "hash": "5c48d3c1c310c4ea70086e7de31f0a7925d044380a5fe95c43c4895910039468"
         }
     },
     "bin": "scoop-fast.exe",
