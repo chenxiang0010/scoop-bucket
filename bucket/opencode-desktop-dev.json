@@ -1,0 +1,44 @@
+{
+    "version": "0.0.0-dev-1450",
+    "description": "OpenCode 桌面版 dev 渠道（opencode.ai 更新接口，GitHub Release 已停在 0.0.0-dev-610）",
+    "homepage": "https://github.com/anomalyco/opencode",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://opencode.ai/files/bin/0.0.0-dev-1450/opencode-desktop-win-x64.zip",
+            "hash": "bd86deb3235310fa50a0e59a164aa471e620caa8b60b5ba2f473c7ea8580624b"
+        },
+        "arm64": {
+            "url": "https://opencode.ai/files/bin/0.0.0-dev-1450/opencode-desktop-win-arm64.zip",
+            "hash": "1f7e99280272f1eca82c6182bef5af7fb03e31fd5191491fab81055a7d93b3d5"
+        }
+    },
+    "shortcuts": [
+        [
+            "opencode-desktop.exe",
+            "OpenCode (Rune Dev)"
+        ]
+    ],
+    "checkver": {
+        "url": "https://opencode.ai/update/api/dev/desktop",
+        "regex": "\"version\":\"([\\d.]+-dev-\\d+)\""
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://opencode.ai/files/bin/$version/opencode-desktop-win-x64.zip",
+                "hash": {
+                    "url": "https://opencode.ai/update/api/dev/desktop",
+                    "regex": "\"opencode-desktop-win-x64\\.zip\":\\{\"url\":\"[^\"]+\",\"sha256\":\"([0-9a-f]{64})\""
+                }
+            },
+            "arm64": {
+                "url": "https://opencode.ai/files/bin/$version/opencode-desktop-win-arm64.zip",
+                "hash": {
+                    "url": "https://opencode.ai/update/api/dev/desktop",
+                    "regex": "\"opencode-desktop-win-arm64\\.zip\":\\{\"url\":\"[^\"]+\",\"sha256\":\"([0-9a-f]{64})\""
+                }
+            }
+        }
+    }
+}
