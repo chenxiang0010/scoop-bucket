@@ -19,6 +19,40 @@
             "OpenCode (Rune Dev)"
         ]
     ],
+    "persist_external": [
+        [
+            "$env:AppData\\rune-opencode",
+            "roaming",
+            "directory"
+        ],
+        [
+            "$env:LocalAppData\\rune-opencode",
+            "local",
+            "directory"
+        ],
+        [
+            "$env:LocalAppData\\co.anomaly.opencode",
+            "browser-engine",
+            "directory"
+        ]
+    ],
+    "post_install": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalInstall -Manifest $manifest -PersistDir $persist_dir -Dir $dir"
+    ],
+    "pre_uninstall": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalUninstall -Manifest $manifest -Dir $dir"
+    ],
+    "notes": [
+        "数据目录通过 persist_external 接到 scoop\\persist\\opencode-desktop-dev 下，卸载时只删链接，加 -p 才清数据。",
+        "Rune：%APPDATA%\\rune-opencode -> roaming，%LOCALAPPDATA%\\rune-opencode -> local，%LOCALAPPDATA%\\co.anomaly.opencode -> browser-engine。",
+        "OpenCode CLI 自己的目录（~/.config/opencode、~/.local/share/opencode、~/.cache/opencode、~/.local/state/opencode、~/.opencode）不纳入，仍留在原位。"
+    ],
     "checkver": {
         "url": "https://opencode.ai/update/api/dev/desktop",
         "regex": "\"version\":\"([\\d.]+-dev-\\d+)\""
