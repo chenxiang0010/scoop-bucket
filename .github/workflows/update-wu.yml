@@ -3,8 +3,8 @@ name: Update wu manifest
 # 触发方式：定时检查 + 手动触发
 on:
   schedule:
-    # 每天 03:00 UTC（北京时间 11:00）检查一次
-    - cron: '0 3 * * *'
+    # 每小时检查一次
+    - cron: '0 * * * *'
   workflow_dispatch:
 
 # 允许工作流写回仓库（提交并推送清单）
