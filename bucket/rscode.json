@@ -1,0 +1,73 @@
+{
+    "version": "1.150.0.1",
+    "description": "Visual Studio Code rebuilt in Rust on GPUI",
+    "homepage": "https://github.com/rokartur/rscode",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/rokartur/rscode/releases/download/v1.150.0.1/RSCode-1.150.0.1-win32-x64.zip",
+            "hash": "65751b93c62dbc05756a1832a4bdd0982c16a90f81ecc9724c42c5a37f8826cf"
+        },
+        "arm64": {
+            "url": "https://github.com/rokartur/rscode/releases/download/v1.150.0.1/RSCode-1.150.0.1-win32-arm64.zip",
+            "hash": "872d4840898d843eeea2283e515c7d2e466aa1e1ae4a549f72dbbf17306da3e2"
+        }
+    },
+    "bin": "bin\\rscode.cmd",
+    "shortcuts": [
+        [
+            "rscode.exe",
+            "RSCode"
+        ]
+    ],
+    "persist_external": [
+        [
+            "$env:USERPROFILE\\.rscode",
+            "user-data",
+            "directory"
+        ],
+        [
+            "$env:USERPROFILE\\.vscode-gpui-shared",
+            "shared",
+            "directory"
+        ]
+    ],
+    "post_install": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalInstall -Manifest $manifest -PersistDir $persist_dir -Dir $dir"
+    ],
+    "pre_uninstall": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalUninstall -Manifest $manifest -Dir $dir"
+    ],
+    "notes": [
+        "数据目录通过 persist_external 接到 scoop\\persist\\rscode 下，卸载时只删链接，加 -p 才清数据。",
+        "RSCode 默认把用户数据放 ~\\.rscode（设置、键位、片段、扩展、state.vscdb），共享状态放 ~\\.vscode-gpui-shared。",
+        "想从 VS Code / Cursor / VSCodium 迁移：首次启动会提示导入设置、键位、片段和扩展列表。"
+    ],
+    "checkver": {
+        "github": "https://github.com/rokartur/rscode"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/rokartur/rscode/releases/download/v$version/RSCode-$version-win32-x64.zip",
+                "hash": {
+                    "url": "https://github.com/rokartur/rscode/releases/download/v$version/win32-x64.json",
+                    "jsonpath": "$.sha256hash"
+                }
+            },
+            "arm64": {
+                "url": "https://github.com/rokartur/rscode/releases/download/v$version/RSCode-$version-win32-arm64.zip",
+                "hash": {
+                    "url": "https://github.com/rokartur/rscode/releases/download/v$version/win32-arm64.json",
+                    "jsonpath": "$.sha256hash"
+                }
+            }
+        }
+    }
+}
