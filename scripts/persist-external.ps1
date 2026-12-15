@@ -215,6 +215,48 @@ function Remove-ReparsePointSafe {
     return $true
 }
 
+# 把源目录里的真实数据合并进 persist 目标目录：persist 已有文件保持不动，
+# 源目录独有的文件搬进去，同名冲突的源文件改名为 <name>.appdata-<时间戳> 保留，不删除数据
+function Merge-ExternalPersistData {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$Source,
+        [Parameter(Mandatory)][string]$Target
+    )
+
+    $stamp = Get-Date -Format 'yyyyMMddHHmmss'
+    $children = @(Get-ChildItem -LiteralPath $Source -Force -ErrorAction Stop)
+    foreach ($child in $children) {
+        $dest = Join-Path $Target $child.Name
+        $destItem = Get-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue
+
+        if ($null -eq $destItem) {
+            # 目标里没有同名项：直接搬过去
+            Move-Item -LiteralPath $child.FullName -Destination $dest -Force -ErrorAction Stop
+            continue
+        }
+
+        if ($child.PSIsContainer -and $destItem.PSIsContainer) {
+            # 两边都是目录：递归合并，合并后删掉空的源子目录
+            Merge-ExternalPersistData -Source $child.FullName -Target $dest
+            $subLeft = @(Get-ChildItem -LiteralPath $child.FullName -Force -ErrorAction SilentlyContinue)
+            if ($subLeft.Count -eq 0) {
+                Remove-Item -LiteralPath $child.FullName -Force -ErrorAction SilentlyContinue
+            }
+            continue
+        }
+
+        if (-not $child.PSIsContainer -and -not $destItem.PSIsContainer) {
+            # 同名文件：persist 里的版本保持生效，源文件改名搬进 persist 保留
+            Move-Item -LiteralPath $child.FullName -Destination "$dest.appdata-$stamp" -Force -ErrorAction Stop
+            continue
+        }
+
+        # 一边文件一边目录：保留现状，交给调用方报错
+        warn "persist_external: type conflict at '$dest'; left '$($child.FullName)' untouched"
+    }
+}
+
 function New-ExternalPersistLink {
     [CmdletBinding()]
     param(
@@ -252,7 +294,7 @@ function New-ExternalPersistLink {
         }
 
         if ($sourceIsRealData) {
-            Move-Item -LiteralPath $Source -Destination $PersistTarget -Force
+            Move-Item -LiteralPath $Source -Destination $PersistTarget -Force -ErrorAction Stop
             $sourceItem = $null
             $sourceIsRealData = $false
         } else {
@@ -267,16 +309,17 @@ function New-ExternalPersistLink {
     }
 
     if ($sourceIsRealData) {
-        # 源目录里已有真实数据、persist 里也有旧数据：以源目录数据为准，
-        # 先把 persist 旧数据整体备份，再把源数据迁入 persist，源目录数据不丢
-        $stamp = Get-Date -Format 'yyyyMMddHHmmss'
-        $targetBackup = "$PersistTarget.pre-persist-backup-$stamp"
-        warn "persist_external: '$Source' conflicts with existing persist data, old persist data backed up to '$targetBackup'"
-        Move-Item -LiteralPath $PersistTarget -Destination $targetBackup -Force
-        Move-Item -LiteralPath $Source -Destination $PersistTarget -Force
+        # 源目录里已有真实数据、persist 里也有数据：合并，不整体替换。
+        # persist 里已有的文件保持不动（当前生效数据），源目录独有的文件搬进 persist，
+        # 同名冲突的源文件改名保留，两边数据都不丢
+        Merge-ExternalPersistData -Source $Source -Target $PersistTarget
+        $left = @(Get-ChildItem -LiteralPath $Source -Force -ErrorAction SilentlyContinue)
+        if ($left.Count -gt 0) {
+            throw "persist_external: '$Source' still has $($left.Count) item(s) after merge (maybe in use); close the app and run 'scoop persist-external-reset' to finish."
+        }
+        Remove-Item -LiteralPath $Source -Force -ErrorAction SilentlyContinue
         $sourceItem = $null
         $sourceIsRealData = $false
-        $targetItem = Get-Item -LiteralPath $PersistTarget -Force -ErrorAction Stop
     }
 
     if ($null -ne (Get-Item -LiteralPath $Source -Force -ErrorAction SilentlyContinue)) {
@@ -292,11 +335,11 @@ function New-ExternalPersistLink {
         throw "persist_external: '$PersistTarget' is a file; only directories are supported."
     }
 
-    if (Get-Command 'New-DirectoryJunction' -ErrorAction SilentlyContinue) {
-        New-DirectoryJunction $Source $PersistTarget | Out-Null
-    } else {
-        New-Item -ItemType Junction -Path $Source -Target $PersistTarget -Force | Out-Null
+    if ($null -ne (Get-Item -LiteralPath $Source -Force -ErrorAction SilentlyContinue)) {
+        throw "persist_external: '$Source' still exists; cannot create junction. Close the app and run 'scoop persist-external-reset'."
     }
+
+    New-Item -ItemType Junction -Path $Source -Target $PersistTarget -ErrorAction Stop | Out-Null
 
 }
 
