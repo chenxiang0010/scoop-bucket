@@ -527,6 +527,16 @@ function Invoke-PersistExternalUninstall {
         $hookPersistDir = Resolve-ExternalPersistDir -Dir $hookDir
     }
 
+    # 应用还在运行时不要删链接：Scoop 更新会先跑 pre_uninstall，删了链接应用会立刻在 AppData 重建目录，导致数据错位
+    $appDir = Split-Path (ConvertTo-TrimmedPath -Path $hookDir) -Parent
+    $running = @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
+            $_.Path -and $_.Path.StartsWith($appDir + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)
+        })
+    if ($running.Count -gt 0) {
+        warn "persist_external: '$($running[0].ProcessName)' is still running; skip removing links to protect data."
+        return
+    }
+
     Invoke-PersistExternalReconcile -Manifest $hookManifest -PersistDir $hookPersistDir -Dir $hookDir -Remove
 }
 
