@@ -215,8 +215,9 @@ function Remove-ReparsePointSafe {
     return $true
 }
 
-# 把源目录里的真实数据合并进 persist 目标目录：persist 已有文件保持不动，
-# 源目录独有的文件搬进去，同名冲突的源文件改名为 <name>.appdata-<时间戳> 保留，不删除数据
+# 把源目录里的真实数据复制合并进 persist 目标目录：persist 已有文件保持不动，
+# 源目录独有的文件复制过去，同名冲突的源文件复制为 <name>.appdata-<时间戳> 保留，
+# 只读源目录、不改动源目录内容，复制中途失败也不会丢数据
 function Merge-ExternalPersistData {
     [CmdletBinding()]
     param(
@@ -231,29 +232,29 @@ function Merge-ExternalPersistData {
         $destItem = Get-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue
 
         if ($null -eq $destItem) {
-            # 目标里没有同名项：直接搬过去
-            Move-Item -LiteralPath $child.FullName -Destination $dest -Force -ErrorAction Stop
+            # 目标里没有同名项：复制过去
+            Copy-Item -LiteralPath $child.FullName -Destination $dest -Recurse -Force -ErrorAction Stop
             continue
         }
 
         if ($child.PSIsContainer -and $destItem.PSIsContainer) {
-            # 两边都是目录：递归合并，合并后删掉空的源子目录
+            # 两边都是目录：递归合并
             Merge-ExternalPersistData -Source $child.FullName -Target $dest
-            $subLeft = @(Get-ChildItem -LiteralPath $child.FullName -Force -ErrorAction SilentlyContinue)
-            if ($subLeft.Count -eq 0) {
-                Remove-Item -LiteralPath $child.FullName -Force -ErrorAction SilentlyContinue
-            }
             continue
         }
 
         if (-not $child.PSIsContainer -and -not $destItem.PSIsContainer) {
-            # 同名文件：persist 里的版本保持生效，源文件改名搬进 persist 保留
-            Move-Item -LiteralPath $child.FullName -Destination "$dest.appdata-$stamp" -Force -ErrorAction Stop
+            # 同名文件：persist 里的版本保持生效；内容一致就跳过，不一致的源文件改名复制保留
+            if ($child.Length -eq $destItem.Length -and $child.LastWriteTimeUtc -eq $destItem.LastWriteTimeUtc) {
+                continue
+            }
+            Copy-Item -LiteralPath $child.FullName -Destination "$dest.appdata-$stamp" -Force -ErrorAction Stop
             continue
         }
 
-        # 一边文件一边目录：保留现状，交给调用方报错
-        warn "persist_external: type conflict at '$dest'; left '$($child.FullName)' untouched"
+        # 一边文件一边目录：改名复制保留，不覆盖 persist 现有项
+        Copy-Item -LiteralPath $child.FullName -Destination "$dest.appdata-$stamp" -Recurse -Force -ErrorAction Stop
+        warn "persist_external: type conflict at '$dest'; kept both as '$dest.appdata-$stamp'"
     }
 }
 
@@ -293,33 +294,31 @@ function New-ExternalPersistLink {
             New-Item -ItemType Directory -Path $targetParent -Force | Out-Null
         }
 
-        if ($sourceIsRealData) {
-            Move-Item -LiteralPath $Source -Destination $PersistTarget -Force -ErrorAction Stop
+        if ($sourceIsLink) {
+            Remove-ReparsePointSafe -Path $Source | Out-Null
             $sourceItem = $null
-            $sourceIsRealData = $false
-        } else {
-            if ($sourceIsLink) {
-                Remove-ReparsePointSafe -Path $Source | Out-Null
-                $sourceItem = $null
-                $sourceIsLink = $false
-            }
-            New-Item -ItemType Directory -Path $PersistTarget -Force | Out-Null
+            $sourceIsLink = $false
         }
+        New-Item -ItemType Directory -Path $PersistTarget -Force | Out-Null
         $targetItem = Get-Item -LiteralPath $PersistTarget -Force -ErrorAction Stop
     }
 
     if ($sourceIsRealData) {
-        # 源目录里已有真实数据、persist 里也有数据：合并，不整体替换。
-        # persist 里已有的文件保持不动（当前生效数据），源目录独有的文件搬进 persist，
-        # 同名冲突的源文件改名保留，两边数据都不丢
+        # 源目录有真实数据：先把源目录数据复制合并进 persist（源目录先不动），
+        # 再把源目录整体改名挪开、建 junction；建链接失败就把源目录挪回原位，数据不丢
         Merge-ExternalPersistData -Source $Source -Target $PersistTarget
-        $left = @(Get-ChildItem -LiteralPath $Source -Force -ErrorAction SilentlyContinue)
-        if ($left.Count -gt 0) {
-            throw "persist_external: '$Source' still has $($left.Count) item(s) after merge (maybe in use); close the app and run 'scoop persist-external-reset' to finish."
+        $stamp = Get-Date -Format 'yyyyMMddHHmmss'
+        $backup = "$Source.pre-persist-backup-$stamp"
+        Move-Item -LiteralPath $Source -Destination $backup -Force -ErrorAction Stop
+        try {
+            New-Item -ItemType Junction -Path $Source -Target $PersistTarget -ErrorAction Stop | Out-Null
+        } catch {
+            Move-Item -LiteralPath $backup -Destination $Source -Force -ErrorAction SilentlyContinue
+            throw
         }
-        Remove-Item -LiteralPath $Source -Force -ErrorAction SilentlyContinue
-        $sourceItem = $null
-        $sourceIsRealData = $false
+        # 链接已建好，数据已合并进 persist，清掉源目录备份（清不掉也不影响使用）
+        Remove-Item -LiteralPath $backup -Recurse -Force -ErrorAction SilentlyContinue
+        return
     }
 
     if ($null -ne (Get-Item -LiteralPath $Source -Force -ErrorAction SilentlyContinue)) {
