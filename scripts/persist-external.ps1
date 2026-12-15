@@ -267,11 +267,16 @@ function New-ExternalPersistLink {
     }
 
     if ($sourceIsRealData) {
-        $backup = "$Source.pre-persist-backup-$(Get-Date -Format 'yyyyMMddHHmmss')"
-        warn "persist_external: '$Source' conflicts with existing persist data, backed up to '$backup'"
-        Move-Item -LiteralPath $Source -Destination $backup -Force
+        # 源目录里已有真实数据、persist 里也有旧数据：以源目录数据为准，
+        # 先把 persist 旧数据整体备份，再把源数据迁入 persist，源目录数据不丢
+        $stamp = Get-Date -Format 'yyyyMMddHHmmss'
+        $targetBackup = "$PersistTarget.pre-persist-backup-$stamp"
+        warn "persist_external: '$Source' conflicts with existing persist data, old persist data backed up to '$targetBackup'"
+        Move-Item -LiteralPath $PersistTarget -Destination $targetBackup -Force
+        Move-Item -LiteralPath $Source -Destination $PersistTarget -Force
         $sourceItem = $null
         $sourceIsRealData = $false
+        $targetItem = Get-Item -LiteralPath $PersistTarget -Force -ErrorAction Stop
     }
 
     if ($null -ne (Get-Item -LiteralPath $Source -Force -ErrorAction SilentlyContinue)) {
@@ -365,7 +370,7 @@ function Invoke-PersistExternalReconcile {
     if (Test-Path -LiteralPath $PersistDir) {
         $existingItems = Get-ChildItem -LiteralPath $PersistDir -Force -ErrorAction SilentlyContinue
         foreach ($item in $existingItems) {
-            if ($item.Name -eq '.scoop-persist-external.json') { continue }
+            if ($item.Name -eq '.scoop-persist-external.json' -or $item.Name -like '*.pre-persist-backup-*') { continue }
 
             $itemPath = ConvertTo-TrimmedPath -Path $item.FullName
             if ($desired.Target -notcontains $itemPath) {
