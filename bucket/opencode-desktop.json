@@ -1,16 +1,16 @@
 {
-    "version": "2.6.0",
+    "version": "2.6.1",
     "description": "OpenCode 桌面版稳定版（Rune / Rust，opencode.ai latest 渠道）",
     "homepage": "https://github.com/anomalyco/opencode",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://opencode.ai/files/bin/2.6.0/opencode-desktop-win-x64.zip",
-            "hash": "e6eefb40ea94442fdd8c2caab4f9e6236f81bc724cd56f6a1d15dfac55b06aeb"
+            "url": "https://opencode.ai/files/bin/2.6.1/opencode-desktop-win-x64.zip",
+            "hash": "3179641ffb421864b7e6cb9731a08fece046c07bf1f6c8271b066641f0d7e6dc"
         },
         "arm64": {
-            "url": "https://opencode.ai/files/bin/2.6.0/opencode-desktop-win-arm64.zip",
-            "hash": "81a83a94ad373cb35692c0caec2d7f1bfd50a320cb880ea6f7d7a9394329074e"
+            "url": "https://opencode.ai/files/bin/2.6.1/opencode-desktop-win-arm64.zip",
+            "hash": "8a97680b218326502ef7098c2486afabc43fa8479fc291a05d371e46e18e1ffb"
         }
     },
     "shortcuts": [
