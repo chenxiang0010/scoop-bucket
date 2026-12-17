@@ -21,12 +21,12 @@
     ],
     "persist_external": [
         [
-            "$env:AppData\\rune-opencode",
+            "$env:AppData\\rune-opencode.stable",
             "roaming",
             "directory"
         ],
         [
-            "$env:LocalAppData\\rune-opencode",
+            "$env:LocalAppData\\rune-opencode.stable",
             "local",
             "directory"
         ],
@@ -50,8 +50,8 @@
     ],
     "notes": [
         "数据目录通过 persist_external 接到 scoop\\persist\\opencode-desktop 下，卸载时只删链接，加 -p 才清数据。",
-        "Rune：%APPDATA%\\rune-opencode -> roaming，%LOCALAPPDATA%\\rune-opencode -> local，%LOCALAPPDATA%\\co.anomaly.opencode -> browser-engine。",
-        "与 opencode-desktop-dev 共用同一套 AppData 数据目录，建议只装其中一个。",
+        "Rune：%APPDATA%\\rune-opencode.stable -> roaming，%LOCALAPPDATA%\\rune-opencode.stable -> local，%LOCALAPPDATA%\\co.anomaly.opencode -> browser-engine。",
+        "稳定版用 rune-opencode.stable 目录，dev 版用 rune-opencode 目录，两者互不干扰；浏览器引擎目录 co.anomaly.opencode 共用。",
         "OpenCode CLI 自己的目录（~/.config/opencode、~/.local/share/opencode、~/.cache/opencode、~/.local/state/opencode、~/.opencode）不纳入，仍留在原位。"
     ],
     "checkver": {
