@@ -1,0 +1,42 @@
+{
+    "version": "2.2.0",
+    "description": "The fastest remote desktop. 0.5 MB native host, ultra-low-latency, over Tailscale & LAN.",
+    "homepage": "https://github.com/LewisOrton/tailremote",
+    "license": "AGPL-3.0-only",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/LewisOrton/tailremote/releases/download/v2.2.0/TailRemote-2.2.0-windows-x64.zip",
+            "hash": "8660e1db92ea9f7111cf787a3abd6a03b307f41b3d69c7023b73c2bdd6983248"
+        }
+    },
+    "extract_dir": "TailRemote",
+    "bin": [
+        "tailremote.com"
+    ],
+    "shortcuts": [
+        [
+            "TailRemote.exe",
+            "TailRemote"
+        ]
+    ],
+    "notes": [
+        "只支持 Windows x64（Windows 10 / 11）。",
+        "在已登录的桌面会话里运行：托盘图标打开面板，或用 tailremote 命令（tailremote --help 查看全部命令）。",
+        "远程访问需要安装 Tailscale（同一 tailnet）并开启 HTTPS，或执行 tailremote direct on 走局域网 / VPN 直连。",
+        "便携版不经安装器，Windows 防火墙若拦截（tcp 7443 信令 + WebRTC UDP）需手动放行；官方安装器会自动加规则。"
+    ],
+    "checkver": {
+        "github": "https://github.com/LewisOrton/tailremote"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/LewisOrton/tailremote/releases/download/v$version/TailRemote-$version-windows-x64.zip",
+                "hash": {
+                    "url": "https://github.com/LewisOrton/tailremote/releases/download/v$version/SHA256SUMS.txt",
+                    "regex": "([a-fA-F0-9]{64})\\s+TailRemote-$version-windows-x64\\.zip"
+                }
+            }
+        }
+    }
+}
