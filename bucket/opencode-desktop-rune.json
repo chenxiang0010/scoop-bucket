@@ -1,0 +1,79 @@
+{
+    "version": "2.6.0",
+    "description": "OpenCode 桌面版稳定版（Rune / Rust，opencode.ai latest 渠道；与 extras 里的旧 Electron 版区分）",
+    "homepage": "https://github.com/anomalyco/opencode",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://opencode.ai/files/bin/2.6.0/opencode-desktop-win-x64.zip",
+            "hash": "e6eefb40ea94442fdd8c2caab4f9e6236f81bc724cd56f6a1d15dfac55b06aeb"
+        },
+        "arm64": {
+            "url": "https://opencode.ai/files/bin/2.6.0/opencode-desktop-win-arm64.zip",
+            "hash": "81a83a94ad373cb35692c0caec2d7f1bfd50a320cb880ea6f7d7a9394329074e"
+        }
+    },
+    "shortcuts": [
+        [
+            "opencode-desktop.exe",
+            "OpenCode (Rune)"
+        ]
+    ],
+    "persist_external": [
+        [
+            "$env:AppData\\rune-opencode",
+            "roaming",
+            "directory"
+        ],
+        [
+            "$env:LocalAppData\\rune-opencode",
+            "local",
+            "directory"
+        ],
+        [
+            "$env:LocalAppData\\co.anomaly.opencode",
+            "browser-engine",
+            "directory"
+        ]
+    ],
+    "post_install": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalInstall -Manifest $manifest -PersistDir $persist_dir -Dir $dir"
+    ],
+    "pre_uninstall": [
+        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
+        ". $helper",
+        "Invoke-PersistExternalUninstall -Manifest $manifest -Dir $dir"
+    ],
+    "notes": [
+        "数据目录通过 persist_external 接到 scoop\\persist\\opencode-desktop-rune 下，卸载时只删链接，加 -p 才清数据。",
+        "Rune：%APPDATA%\\rune-opencode -> roaming，%LOCALAPPDATA%\\rune-opencode -> local，%LOCALAPPDATA%\\co.anomaly.opencode -> browser-engine。",
+        "与 opencode-desktop-dev 共用同一套 AppData 数据目录，建议只装其中一个。",
+        "OpenCode CLI 自己的目录（~/.config/opencode、~/.local/share/opencode、~/.cache/opencode、~/.local/state/opencode、~/.opencode）不纳入，仍留在原位。"
+    ],
+    "checkver": {
+        "url": "https://opencode.ai/update/api/latest/desktop",
+        "regex": "\"distribution\":\"opencode\",\"version\":\"([\\d.]+)\""
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://opencode.ai/files/bin/$version/opencode-desktop-win-x64.zip",
+                "hash": {
+                    "url": "https://opencode.ai/update/api/latest/desktop",
+                    "regex": "\"opencode-desktop-win-x64\\.zip\":\\{\"url\":\"[^\"]+\",\"sha256\":\"([0-9a-f]{64})\""
+                }
+            },
+            "arm64": {
+                "url": "https://opencode.ai/files/bin/$version/opencode-desktop-win-arm64.zip",
+                "hash": {
+                    "url": "https://opencode.ai/update/api/latest/desktop",
+                    "regex": "\"opencode-desktop-win-arm64\\.zip\":\\{\"url\":\"[^\"]+\",\"sha256\":\"([0-9a-f]{64})\""
+                }
+            }
+        }
+    }
+}
