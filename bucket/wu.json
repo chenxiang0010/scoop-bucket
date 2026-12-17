@@ -36,13 +36,15 @@
         "(Get-Content $installContext -Raw).Replace('{{dir}}', $appPath) | Set-Content \"$dir\\install-context.reg\" -Encoding Ascii",
         "(Get-Content $uninstallContext -Raw).Replace('{{dir}}', $appPath) | Set-Content \"$dir\\uninstall-context.reg\" -Encoding Ascii",
         "}",
-        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "$helper = if ($bucket) { Join-Path $bucketsdir \"$bucket\\scripts\\persist-external.ps1\" }",
+        "if (!$helper -or -not (Test-Path -LiteralPath $helper)) { $helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path }",
         "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
         ". $helper",
         "Invoke-PersistExternalInstall -Manifest $manifest -PersistDir $persist_dir -Dir $dir"
     ],
     "pre_uninstall": [
-        "$helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path",
+        "$helper = if ($bucket) { Join-Path $bucketsdir \"$bucket\\scripts\\persist-external.ps1\" }",
+        "if (!$helper -or -not (Test-Path -LiteralPath $helper)) { $helper = (Resolve-Path \"$bucketsdir/*/scripts/persist-external.ps1\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path }",
         "if (!$helper) { throw 'persist_external: persist-external.ps1 not found under scripts/ in any bucket' }",
         ". $helper",
         "Invoke-PersistExternalUninstall -Manifest $manifest -Dir $dir"
