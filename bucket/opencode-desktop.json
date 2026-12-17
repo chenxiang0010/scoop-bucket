@@ -1,6 +1,6 @@
 {
     "version": "2.6.0",
-    "description": "OpenCode 桌面版稳定版（Rune / Rust，opencode.ai latest 渠道；与 extras 里的旧 Electron 版区分）",
+    "description": "OpenCode 桌面版稳定版（Rune / Rust，opencode.ai latest 渠道）",
     "homepage": "https://github.com/anomalyco/opencode",
     "license": "MIT",
     "architecture": {
@@ -49,7 +49,7 @@
         "Invoke-PersistExternalUninstall -Manifest $manifest -Dir $dir"
     ],
     "notes": [
-        "数据目录通过 persist_external 接到 scoop\\persist\\opencode-desktop-rune 下，卸载时只删链接，加 -p 才清数据。",
+        "数据目录通过 persist_external 接到 scoop\\persist\\opencode-desktop 下，卸载时只删链接，加 -p 才清数据。",
         "Rune：%APPDATA%\\rune-opencode -> roaming，%LOCALAPPDATA%\\rune-opencode -> local，%LOCALAPPDATA%\\co.anomaly.opencode -> browser-engine。",
         "与 opencode-desktop-dev 共用同一套 AppData 数据目录，建议只装其中一个。",
         "OpenCode CLI 自己的目录（~/.config/opencode、~/.local/share/opencode、~/.cache/opencode、~/.local/state/opencode、~/.opencode）不纳入，仍留在原位。"

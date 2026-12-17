@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    从 opencode.ai 的 latest（稳定）渠道更新接口抓最新桌面版，回写 bucket/opencode-desktop-rune.json。
+    从 opencode.ai 的 latest（稳定）渠道更新接口抓最新桌面版，回写 bucket/opencode-desktop.json。
 
 .DESCRIPTION
     Rune 桌面版的稳定版同样以 opencode.ai 的更新接口为准（GitHub Release
@@ -11,14 +11,14 @@
     可在本地手动运行，也可由 GitHub Actions 定时运行。
 
 .PARAMETER Manifest
-    清单文件路径，默认仓库根目录下的 bucket/opencode-desktop-rune.json。
+    清单文件路径，默认仓库根目录下的 bucket/opencode-desktop.json。
 
 .PARAMETER ApiUrl
     更新接口地址，默认 latest（稳定）渠道的 desktop 接口。
 #>
 [CmdletBinding()]
 param(
-    [string]$Manifest = (Join-Path (Split-Path $PSScriptRoot -Parent) 'bucket/opencode-desktop-rune.json'),
+    [string]$Manifest = (Join-Path (Split-Path $PSScriptRoot -Parent) 'bucket/opencode-desktop.json'),
     [string]$ApiUrl = 'https://opencode.ai/update/api/latest/desktop'
 )
 
