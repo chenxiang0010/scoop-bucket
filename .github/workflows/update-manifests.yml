@@ -1,6 +1,6 @@
 name: Update bucket manifests
 
-# 所有清单的自动更新集中在这一个工作流里：依次跑各更新脚本，最后统一提交。
+# 所有清单的自动更新集中在这一个工作流里：只跑一个入口脚本，由它依次调用各更新脚本。
 # 触发方式：定时检查 + 手动触发
 on:
   schedule:
@@ -19,50 +19,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Update opencode-desktop (stable)
+      - name: Update manifests
         shell: pwsh
-        # 单个清单更新失败不阻断其它清单
-        continue-on-error: true
-        run: ./scripts/update-opencode.ps1 -Manifest bucket/opencode-desktop.json -ApiUrl https://opencode.ai/update/api/latest/desktop
-
-      - name: Update opencode-desktop-dev
-        shell: pwsh
-        # 单个清单更新失败不阻断其它清单
-        continue-on-error: true
-        run: ./scripts/update-opencode.ps1 -Manifest bucket/opencode-desktop-dev.json -ApiUrl https://opencode.ai/update/api/dev/desktop
-
-      - name: Update rscode
-        shell: pwsh
-        # 单个清单更新失败不阻断其它清单
-        continue-on-error: true
         env:
-          # 用内置 token 调 GitHub API，避免匿名限流
+          # 用内置 token 调 GitHub API，避免匿名限流；子脚本作为独立进程会继承
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./scripts/update-rscode.ps1
-
-      - name: Update tailremote
-        shell: pwsh
-        # 单个清单更新失败不阻断其它清单
-        continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./scripts/update-tailremote.ps1
-
-      - name: Update wu
-        shell: pwsh
-        # 单个清单更新失败不阻断其它清单
-        continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./scripts/update-release.ps1 -Repo dstrml/wu -Manifest bucket/wu.json -AssetName Wu-x86_64.exe
-
-      - name: Update scoop-fast
-        shell: pwsh
-        # 单个清单更新失败不阻断其它清单
-        continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./scripts/update-release.ps1 -Repo chenxiang0010/scoop-fast -Manifest bucket/scoop-fast.json -AssetName scoop-fast.exe
+        run: ./scripts/update-all.ps1
 
       # 任一脚本改了清单就统一提交一次；版本前缀此前不统一，这里改用固定 message 避免 vv 或漏 v
       - name: Commit & push
