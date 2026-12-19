@@ -5,9 +5,9 @@
     version / url / hash 更新到最新版本。
 
 .DESCRIPTION
-    只做“最小改动”：仅替换 version、下载地址里的版本号、以及两个架构的 SHA256，
+    只做“最小改动”：仅替换 version、下载地址里的版本号、以及 x64 的 SHA256，
     其余格式（缩进、换行、字段顺序）保持不动。SHA256 从 Release 自带的
-    win32-x64.json / win32-arm64.json 里读，不用下载整个 zip。
+    win32-x64.json 里读，不用下载整个 zip（上游已不再提供 arm64 资产）。
     可在本地手动运行，也可由 GitHub Actions 定时运行。
 
 .PARAMETER Repo
@@ -58,12 +58,11 @@ function Get-ReleaseJsonAsset {
     return Invoke-RestMethod -Uri $asset.browser_download_url -Headers $headers
 }
 
-# 1) 读取清单，拿到当前版本和两个架构的旧 hash
+# 1) 读取清单，拿到当前版本和 x64 的旧 hash
 $text = [IO.File]::ReadAllText($Manifest)
 $json = $text | ConvertFrom-Json
 $current = $json.version
 $oldHash64 = $json.architecture.'64bit'.hash
-$oldHashArm = $json.architecture.arm64.hash
 Write-Host "当前版本: $current"
 
 # 2) 查最新 release，比较版本（tag 去掉前缀 v）
@@ -78,21 +77,17 @@ if ($new -eq $current) {
     exit 0
 }
 
-# 3) 从 release 自带的 json 资产里取两个架构的新 SHA256
+# 3) 从 release 自带的 json 资产里取 x64 的新 SHA256
 $meta64 = Get-ReleaseJsonAsset -Release $rel -AssetName 'win32-x64.json'
-$metaArm = Get-ReleaseJsonAsset -Release $rel -AssetName 'win32-arm64.json'
 $newHash64 = $meta64.sha256hash
-$newHashArm = $metaArm.sha256hash
-if (-not $newHash64 -or -not $newHashArm) { throw "release $new 的 json 资产里缺少 sha256hash" }
+if (-not $newHash64) { throw "release $new 的 json 资产里缺少 sha256hash" }
 Write-Host "64bit hash: $newHash64"
-Write-Host "arm64 hash: $newHashArm"
 
-# 4) 逐项替换：version、URL 里的版本段、两个 hash
+# 4) 逐项替换：version、URL 里的版本段、x64 hash
 # 用普通字符串替换而不是正则，避免 hash 以数字开头被当成 $1 组号
 $text = $text.Replace('"version": "' + $current + '"', '"version": "' + $new + '"')
 $text = $text.Replace("/v$current/RSCode-$current-", "/v$new/RSCode-$new-")
 $text = $text.Replace($oldHash64, $newHash64)
-$text = $text.Replace($oldHashArm, $newHashArm)
 
 # 5) 写回前先校验，坏 JSON 不落盘
 $null = $text | ConvertFrom-Json
