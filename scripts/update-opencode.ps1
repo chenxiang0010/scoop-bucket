@@ -1,25 +1,28 @@
-﻿#!/usr/bin/env pwsh
+#!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    从 opencode.ai 的 dev 渠道更新接口抓最新桌面版，回写 bucket/opencode-desktop-dev.json。
+    从 opencode.ai 的更新接口抓最新桌面版，回写指定的 bucket 清单。
 
 .DESCRIPTION
-    Rune 桌面版的 dev 构建只发在 opencode.ai 的更新接口上，GitHub Release
-    停在 0.0.0-dev-610 不再更新，scoop 自带的 checkver 抓不到。
-    本脚本直接请求 /update/api/dev/desktop，只替换清单里的版本号、
+    Rune 桌面版以 opencode.ai 的更新接口为准（GitHub Release
+    里只有安装器 exe 没有 Scoop 用的 zip），scoop 自带的 checkver 抓不到。
+    本脚本直接请求指定的更新接口（latest 稳定 / dev 开发），只替换清单里的版本号、
     下载地址里的版本号、以及两个架构的 SHA256，其余格式保持不动。
+    稳定版与 dev 版共用本脚本，由 -Manifest 与 -ApiUrl 区分。
     可在本地手动运行，也可由 GitHub Actions 定时运行。
 
 .PARAMETER Manifest
-    清单文件路径，默认仓库根目录下的 bucket/opencode-desktop-dev.json。
+    清单文件路径，默认仓库根目录下的 bucket/opencode-desktop.json；
+    dev 版传 bucket/opencode-desktop-dev.json。
 
 .PARAMETER ApiUrl
-    更新接口地址，默认 dev 渠道的 desktop 接口。
+    更新接口地址，默认 latest（稳定）渠道的 desktop 接口；
+    dev 版传 https://opencode.ai/update/api/dev/desktop。
 #>
 [CmdletBinding()]
 param(
-    [string]$Manifest = (Join-Path (Split-Path $PSScriptRoot -Parent) 'bucket/opencode-desktop-dev.json'),
-    [string]$ApiUrl = 'https://opencode.ai/update/api/dev/desktop'
+    [string]$Manifest = (Join-Path (Split-Path $PSScriptRoot -Parent) 'bucket/opencode-desktop.json'),
+    [string]$ApiUrl = 'https://opencode.ai/update/api/latest/desktop'
 )
 
 # 出错就停，避免用坏数据写回清单
