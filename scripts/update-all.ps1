@@ -27,6 +27,7 @@ $tasks = @(
     @{ Name = 'tailremote';           Script = 'update-tailremote.ps1'; Args = @() }
     @{ Name = 'wu';                   Script = 'update-release.ps1';    Args = @('-Repo','dstrml/wu','-Manifest','bucket/wu.json','-AssetName','Wu-x86_64.exe') }
     @{ Name = 'scoop-fast';           Script = 'update-release.ps1';    Args = @('-Repo','chenxiang0010/scoop-fast','-Manifest','bucket/scoop-fast.json','-AssetName','scoop-fast.exe') }
+    @{ Name = 'doubao-voice-input';   Script = 'update-release.ps1';    Args = @('-Repo','EvanDbg/doubao-ime-win','-Manifest','bucket/doubao-voice-input.json','-AssetName','doubao-voice-input.exe') }
 )
 
 if ($Only) {

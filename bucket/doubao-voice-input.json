@@ -1,0 +1,52 @@
+{
+    "version": "1.2.0",
+    "description": "Windows 语音输入工具，基于豆包 ASR 实现实时语音识别（便携单 exe）",
+    "homepage": "https://github.com/EvanDbg/doubao-ime-win",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/EvanDbg/doubao-ime-win/releases/download/v1.2.0/doubao-voice-input.exe",
+            "hash": "8ed36f72fae9469001e9bf4cd9116e5c16f84131168b12f6d2f12f85a851926a"
+        }
+    },
+    "bin": "doubao-voice-input.exe",
+    "shortcuts": [
+        [
+            "doubao-voice-input.exe",
+            "Doubao Voice Input"
+        ]
+    ],
+    "persist": [
+        "config.toml",
+        "credentials.json"
+    ],
+    "pre_install": [
+        "New-Item -ItemType Directory -Path $persist_dir -Force | Out-Null",
+        "if (!(Test-Path \"$persist_dir\\config.toml\")) {",
+        "    try {",
+        "        Invoke-WebRequest -UseBasicParsing \"https://github.com/EvanDbg/doubao-ime-win/releases/download/v$version/config.toml\" -OutFile \"$persist_dir\\config.toml\" -ErrorAction Stop",
+        "    } catch {",
+        "        Set-Content -LiteralPath \"$persist_dir\\config.toml\" -Value '' -Encoding UTF8",
+        "    }",
+        "}",
+        "if (!(Test-Path \"$persist_dir\\credentials.json\")) {",
+        "    Set-Content -LiteralPath \"$persist_dir\\credentials.json\" -Value '{}' -Encoding UTF8",
+        "}"
+    ],
+    "notes": [
+        "首次运行会自动注册设备（无需安装豆包输入法，也无需 API key）。",
+        "配置 config.toml 与设备凭据 credentials.json 由 Scoop 持久化到 persist\\doubao-voice-input，升级不会丢失。",
+        "默认热键：双击 Ctrl 开始/停止录音；热键模式、悬浮按钮等可在 config.toml 里改。",
+        "基于豆包输入法客户端 ASR 协议实现（非官方 API），官方协议变更可能失效。"
+    ],
+    "checkver": {
+        "github": "https://github.com/EvanDbg/doubao-ime-win"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/EvanDbg/doubao-ime-win/releases/download/v$version/doubao-voice-input.exe"
+            }
+        }
+    }
+}
