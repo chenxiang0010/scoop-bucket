@@ -13,7 +13,9 @@
     "shortcuts": [
         [
             "doubao-voice-input.exe",
-            "Doubao Voice Input"
+            "Doubao Voice Input",
+            "",
+            "icon.ico"
         ]
     ],
     "persist": [
@@ -31,7 +33,10 @@
         "}",
         "if (!(Test-Path \"$persist_dir\\credentials.json\")) {",
         "    Set-Content -LiteralPath \"$persist_dir\\credentials.json\" -Value '{}' -Encoding UTF8",
-        "}"
+        "}",
+        "$icon = if ($bucket) { Join-Path $bucketsdir \"$bucket\\scripts\\doubao-voice-input\\icon.ico\" }",
+        "if (!$icon -or -not (Test-Path -LiteralPath $icon)) { $icon = (Resolve-Path \"$bucketsdir\\*\\scripts\\doubao-voice-input\\icon.ico\" -ErrorAction SilentlyContinue | Select-Object -First 1).Path }",
+        "if ($icon) { Copy-Item -LiteralPath $icon -Destination (Join-Path $dir 'icon.ico') -Force }"
     ],
     "notes": [
         "首次运行会自动注册设备（无需安装豆包输入法，也无需 API key）。",
