@@ -1,16 +1,16 @@
 {
-    "version": "0.0.0-dev-1620",
+    "version": "0.0.0-dev-1621",
     "description": "OpenCode 桌面版 dev 渠道（opencode.ai 更新接口，GitHub Release 已停在 0.0.0-dev-610）",
     "homepage": "https://github.com/anomalyco/opencode",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://opencode.ai/files/bin/0.0.0-dev-1620/opencode-desktop-win-x64.zip",
-            "hash": "69eba5ec16e8f30525e928840caf834a4a971a9d3cc75614f8c68ee5dbfb3019"
+            "url": "https://opencode.ai/files/bin/0.0.0-dev-1621/opencode-desktop-win-x64.zip",
+            "hash": "7d02ee4b02592667afa8ebaab9d8741f17095d5fb16020495f8e9c4b26a04bce"
         },
         "arm64": {
-            "url": "https://opencode.ai/files/bin/0.0.0-dev-1620/opencode-desktop-win-arm64.zip",
-            "hash": "7d42bb71699b98c13350821a4cdea60183dbc61344ed65437a90482ef06cd317"
+            "url": "https://opencode.ai/files/bin/0.0.0-dev-1621/opencode-desktop-win-arm64.zip",
+            "hash": "e3bfdbab747fce0181f7fc1da572ba471323142cd2e168c96525ad69394342c4"
         }
     },
     "shortcuts": [
